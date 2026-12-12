@@ -1,0 +1,23 @@
+TYPES='feat|fix|refactor|chore|docs|style|test|perf|build|ci|revert'
+MAX_LENGTH=100
+
+SUBJECT=$(grep -vE '^(#|[[:space:]]*$)' "$1" | head -n 1 || true)
+
+if [ -z "$SUBJECT" ] || echo "$SUBJECT" | grep -qE '^(Merge (branch|branches|remote-tracking|tag|commit|pull request) |Revert "|(fixup|squash|amend)! )'; then
+  exit 0
+fi
+
+if ! echo "$SUBJECT" | grep -qE "^($TYPES)\([a-z0-9._/-]+\)!?: [^[:space:]]"; then
+  echo "Invalid commit message: $SUBJECT" >&2
+  echo "Expected: type(scope): concise message" >&2
+  echo "Example:  feat(server): add health route" >&2
+  echo "Types:    $TYPES" >&2
+  exit 1
+fi
+
+MESSAGE=${SUBJECT#*: }
+LENGTH=$(($(printf '%s' "$MESSAGE" | LC_ALL=C tr -d '\200-\277' | wc -c)))
+if [ "$LENGTH" -gt "$MAX_LENGTH" ]; then
+  echo "Commit message too long: $LENGTH characters after \"type(scope): \", max $MAX_LENGTH" >&2
+  exit 1
+fi

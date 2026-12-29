@@ -15,6 +15,8 @@
 
 ---
 
+# notice: this project was discontinued and superseded by [tsynapse](https://github.com/xicko/tsynapse) on 2026-12-29
+
 ## features
 
 - **real-time status**: access device statuses instantly across your tailnet.
